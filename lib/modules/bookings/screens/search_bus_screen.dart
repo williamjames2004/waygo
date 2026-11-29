@@ -1,27 +1,27 @@
-
 import 'package:flutter/material.dart';
 import 'package:waygo/modules/bookings/screens/bus_list_screen.dart';
-
 import '../models/district_model.dart';
 import '../models/busstand_model.dart';
 import '../models/busstop_model.dart';
 import '../services/location_service.dart';
 
 typedef BusSearchCallback = void Function({
-required String startingDistrictId,
-required String endingDistrictId,
-required String startingBusstandId,
-required String endingBusstandId,
-required String startingBusstopId,
-required String endingBusstopId,
-required String journeyDate,
+  required String startingDistrictId,
+  required String endingDistrictId,
+  required String startingBusstandId,
+  required String endingBusstandId,
+  required String startingBusstopId,
+  required String endingBusstopId,
+  required String journeyDate,
 });
 
 class SearchBusScreen extends StatefulWidget {
+  final String passengerId;
   final BusSearchCallback? onSearch;
 
   const SearchBusScreen({
     super.key,
+    required this.passengerId,
     this.onSearch,
   });
 
@@ -231,7 +231,9 @@ class _SearchBusScreenState extends State<SearchBusScreen> {
     });
   }
 
+
   void _searchBuses() {
+    // Validate all selections first.
     if (_startingDistrictId == null ||
         _endingDistrictId == null ||
         _startingBusstandId == null ||
@@ -246,26 +248,38 @@ class _SearchBusScreenState extends State<SearchBusScreen> {
       return;
     }
 
-    final date = _journeyDate!;
+    // Store selections in non-null local variables.
+    // This avoids accessing nullable state inside the route builder.
+    final String startingDistrictId = _startingDistrictId!;
+    final String endingDistrictId = _endingDistrictId!;
+    final String startingBusstandId = _startingBusstandId!;
+    final String endingBusstandId = _endingBusstandId!;
+    final String? startingBusstopId = _startingBusstopId;
+    final String? endingBusstopId = _endingBusstopId;
+    final DateTime selectedDate = _journeyDate!;
 
-    final journeyDate =
-        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    final String journeyDate =
+        '${selectedDate.year}-'
+        '${selectedDate.month.toString().padLeft(2, '0')}-'
+        '${selectedDate.day.toString().padLeft(2, '0')}';
 
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => BusListScreen(
-          startingDistrictId: _startingDistrictId!,
-          endingDistrictId: _endingDistrictId!,
-          startingBusstandId: _startingBusstandId!,
-          endingBusstandId: _endingBusstandId!,
-          startingBusstopId: _startingBusstopId!,
-          endingBusstopId: _endingBusstopId!,
+          passengerId: widget.passengerId,
+          startingDistrictId: startingDistrictId,
+          endingDistrictId: endingDistrictId,
+          startingBusstandId: startingBusstandId,
+          endingBusstandId: endingBusstandId,
+          startingBusstopId: startingBusstopId,
+          endingBusstopId: endingBusstopId,
           journeyDate: journeyDate,
         ),
       ),
     );
   }
+
 
   void _swapLocations() {
     if (_startingDistrictId == null || _endingDistrictId == null) {

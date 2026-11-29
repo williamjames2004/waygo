@@ -1,28 +1,28 @@
-
 import 'package:flutter/material.dart';
 import 'package:waygo/modules/bookings/screens/bus_details_screen.dart';
-
 import '../models/route_model.dart';
 import '../services/booking_service.dart';
 import '../widgets/bus_card.dart';
 
 class BusListScreen extends StatefulWidget {
+  final String passengerId;
   final String startingDistrictId;
   final String endingDistrictId;
   final String startingBusstandId;
   final String endingBusstandId;
-  final String startingBusstopId;
-  final String endingBusstopId;
+  final String? startingBusstopId;
+  final String? endingBusstopId;
   final String journeyDate;
 
   const BusListScreen({
     super.key,
+    required this.passengerId,
     required this.startingDistrictId,
     required this.endingDistrictId,
     required this.startingBusstandId,
     required this.endingBusstandId,
-    required this.startingBusstopId,
-    required this.endingBusstopId,
+    this.startingBusstopId,
+    this.endingBusstopId,
     required this.journeyDate,
   });
 
@@ -57,27 +57,50 @@ class _BusListScreenState extends State<BusListScreen> {
       );
 
       final matchingRoutes = routes.where((route) {
-        // Check whether the requested date matches the route date.
+        // 1. Check journey date.
         if (route.travelDate == null ||
             !_isSameDate(route.travelDate!, widget.journeyDate)) {
           return false;
         }
 
-        // Find the selected boarding and dropping stops.
-        final startingStop = route.stops
-            .where((stop) => stop.busstopId == widget.startingBusstopId)
-            .toList();
+        // 2. If no bus stops are selected, bus-stand search is enough.
+        final startStopId = widget.startingBusstopId;
+        final endStopId = widget.endingBusstopId;
 
-        final endingStop = route.stops
-            .where((stop) => stop.busstopId == widget.endingBusstopId)
-            .toList();
+        if (startStopId == null && endStopId == null) {
+          return true;
+        }
 
-        if (startingStop.isEmpty || endingStop.isEmpty) {
+        // 3. Find selected stops in the route.
+        final startingStop = startStopId == null
+            ? null
+            : route.stops
+            .where((stop) => stop.busstopId == startStopId)
+            .firstOrNull;
+
+        final endingStop = endStopId == null
+            ? null
+            : route.stops
+            .where((stop) => stop.busstopId == endStopId)
+            .firstOrNull;
+
+        // 4. Every selected stop must exist in the route.
+        if (startStopId != null && startingStop == null) {
           return false;
         }
 
-        // Boarding stop must occur before dropping stop.
-        return startingStop.first.sequence < endingStop.first.sequence;
+        if (endStopId != null && endingStop == null) {
+          return false;
+        }
+
+        // 5. If both stops are selected, boarding must be before dropping.
+        if (startingStop != null &&
+            endingStop != null &&
+            startingStop.sequence >= endingStop.sequence) {
+          return false;
+        }
+
+        return true;
       }).toList();
 
       if (!mounted) return;
@@ -113,8 +136,9 @@ class _BusListScreenState extends State<BusListScreen> {
       MaterialPageRoute(
         builder: (context) => BusDetailsScreen(
           route: route,
-          startingBusstopId: widget.startingBusstopId,
-          endingBusstopId: widget.endingBusstopId,
+          passengerId: widget.passengerId,
+          startingBusstopId: widget.startingBusstopId ?? 'NA',
+          endingBusstopId: widget.endingBusstopId ?? 'NA',
           journeyDate: widget.journeyDate,
           onProceed: () {
             ScaffoldMessenger.of(context).showSnackBar(

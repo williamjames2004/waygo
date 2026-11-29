@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/responsive.dart';
@@ -24,12 +26,38 @@ class _LoginScreenState extends State<LoginScreen> {
   bool isLoading = false;
 
   @override
-  void dispose() {
-    aadharController.dispose();
-    passwordController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    checkExistingLogin();
   }
 
+  Future<void> checkExistingLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final passengerId = prefs.getString('passengerId');
+
+    if (passengerId != null && passengerId.isNotEmpty) {
+      final passengerJson = prefs.getString('passengerData');
+
+      Map<String, dynamic> passenger = {
+        'passengerId': passengerId,
+      };
+
+      if (passengerJson != null) {
+        passenger = Map<String, dynamic>.from(
+          jsonDecode(passengerJson),
+        );
+      }
+
+      if (!mounted) return;
+
+      Navigator.pushReplacementNamed(
+        context,
+        AppRoutes.dashboard,
+        arguments: passenger,
+      );
+    }
+  }
   Future<void> login() async {
     if (!formKey.currentState!.validate()) return;
 
@@ -45,10 +73,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
-      final passenger = Map<String, dynamic>.from(
-        response["passenger"],
-      );
+      final passenger = Map<String, dynamic>.from(response["passenger"]);
+      final prefs = await SharedPreferences.getInstance();
 
+      final passengerId = passenger['passengerId']?.toString() ?? '';
+
+      if (passengerId.isEmpty) {
+        throw Exception('Passenger ID was not received from the server');
+      }
+
+      await prefs.setString('passengerId', passengerId);
+      await prefs.setString('passengerData', jsonEncode(passenger));
       Navigator.pushReplacementNamed(
         context,
         AppRoutes.dashboard,
@@ -71,6 +106,13 @@ class _LoginScreenState extends State<LoginScreen> {
         });
       }
     }
+  }
+
+  @override
+  void dispose() {
+    aadharController.dispose();
+    passwordController.dispose();
+    super.dispose();
   }
 
   Widget buildLoginForm() {

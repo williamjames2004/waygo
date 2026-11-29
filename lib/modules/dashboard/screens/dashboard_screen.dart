@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:waygo/modules/bookings/screens/search_bus_screen.dart';
-
 import '../../../core/utils/responsive.dart';
-
 import '../pages/home_page.dart';
 import '../pages/track_page.dart';
 import '../pages/tickets_page.dart';
-
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/profile_drawer.dart';
-
 import 'notifications_screen.dart';
 import 'support_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Map<String, dynamic>? passenger;
+  final String passengerId;
 
   const DashboardScreen({
     super.key,
     this.passenger,
+    required this.passengerId
   });
 
   @override
@@ -28,11 +26,13 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int selectedIndex = 0;
 
-  late List<Widget> pages = [
+  late final List<Widget> pages = [
     HomePage(
       passengerName: widget.passenger?['name'] ?? 'Passenger',
     ),
-    const SearchBusScreen(),
+    SearchBusScreen(
+      passengerId: widget.passengerId,
+    ),
     const TrackPage(),
     const TicketsPage(),
   ];

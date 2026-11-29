@@ -20,9 +20,19 @@ class AppRouter {
         );
 
       case AppRoutes.dashboard:
+        final passenger = settings.arguments == null
+            ? null
+            : Map<String, dynamic>.from(
+          settings.arguments as Map,
+        );
+
+        final passengerId =
+            passenger?['passengerId']?.toString() ?? '';
+
         return MaterialPageRoute(
           builder: (_) => DashboardScreen(
-            passenger: settings.arguments as Map<String, dynamic>?,
+            passenger: passenger,
+            passengerId: passengerId,
           ),
         );
 

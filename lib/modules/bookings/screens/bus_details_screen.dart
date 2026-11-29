@@ -1,11 +1,11 @@
-
 import 'package:flutter/material.dart';
+import 'package:waygo/modules/bookings/screens/seat_booking_screen.dart';
 
 import '../models/route_model.dart';
 
 class BusDetailsScreen extends StatelessWidget {
   final RouteModel route;
-
+  final String passengerId;
   final String startingBusstopId;
   final String endingBusstopId;
   final String journeyDate;
@@ -15,6 +15,7 @@ class BusDetailsScreen extends StatelessWidget {
   const BusDetailsScreen({
     super.key,
     required this.route,
+    required this.passengerId,
     required this.startingBusstopId,
     required this.endingBusstopId,
     required this.journeyDate,
@@ -350,7 +351,20 @@ class BusDetailsScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: onProceed,
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SeatBookingScreen(
+                            route: route,
+                            passengerId: passengerId,
+                            startingBusstopId: startingBusstopId,
+                            endingBusstopId: endingBusstopId,
+                            journeyDate: journeyDate,
+                          ),
+                        ),
+                      );
+                    },
                     icon: const Icon(Icons.event_seat),
                     label: const Text('Proceed to Book a Ticket'),
                     style: FilledButton.styleFrom(
