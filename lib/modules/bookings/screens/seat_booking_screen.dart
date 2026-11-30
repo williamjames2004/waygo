@@ -1,5 +1,6 @@
 // seat_booking_screen.dart
 import 'package:flutter/material.dart';
+import 'package:waygo/modules/bookings/screens/payment_screen.dart';
 
 import '../models/route_model.dart';
 import '../models/reservation_model.dart';
@@ -240,15 +241,22 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
 
       if (!mounted) return;
 
-      // Return the created reservation to the previous screen.
-      Navigator.pop(context, reservation);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PaymentScreen(
+            reservation: reservation,
+            route: widget.route,
+            passengerId: widget.passengerId,
+            journeyDate: widget.journeyDate,
+          ),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
 
       _showMessage('Booking failed: $e');
 
-      // Refresh seat availability in case another passenger
-      // booked a selected seat while this screen was open.
       await _loadReservations();
     } finally {
       if (mounted) {

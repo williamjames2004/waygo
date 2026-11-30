@@ -59,14 +59,10 @@ class RouteModel {
   factory RouteModel.fromJson(Map<String, dynamic> json) {
     return RouteModel(
       routeId: json['routeId']?.toString() ?? '',
-      startingBusstandId:
-      json['startingBusstandId']?.toString() ?? '',
-      endingBusstandId:
-      json['endingBusstandId']?.toString() ?? '',
-      startingDistrictId:
-      json['startingDistrictId']?.toString() ?? '',
-      endingDistrictId:
-      json['endingDistrictId']?.toString() ?? '',
+      startingBusstandId: json['startingBusstandId']?.toString() ?? '',
+      endingBusstandId: json['endingBusstandId']?.toString() ?? '',
+      startingDistrictId: json['startingDistrictId']?.toString() ?? '',
+      endingDistrictId: json['endingDistrictId']?.toString() ?? '',
       busId: json['busId']?.toString() ?? '',
       departureTime: json['departureTime'] != null
           ? DateTime.tryParse(json['departureTime'].toString())
@@ -81,8 +77,7 @@ class RouteModel {
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
       category: json['category']?.toString() ?? '',
       busType: json['busType']?.toString() ?? '',
-      stops: (json['stops'] as List? ?? [])
-          .map(
+      stops: (json['stops'] as List? ?? []).map(
             (item) => RouteStopModel.fromJson(
           Map<String, dynamic>.from(item),
         ),
