@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:waygo/modules/bookings/screens/search_bus_screen.dart';
 import 'package:waygo/modules/tickets/screens/ticket_screen.dart';
+import 'package:waygo/modules/tracking/screens/track_search_screen.dart';
 import '../../../core/utils/responsive.dart';
 import '../pages/home_page.dart';
-import '../pages/track_page.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/profile_drawer.dart';
 import 'notifications_screen.dart';
@@ -33,7 +33,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     SearchBusScreen(
       passengerId: widget.passengerId,
     ),
-    const TrackPage(),
+    const TrackSearchScreen(),
     TicketScreen(
       passengerId: widget.passengerId,
     ),
