@@ -27,7 +27,7 @@ class BusRouteTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
 
     return Column(
       children: List.generate(points.length, (index) {
@@ -42,38 +42,42 @@ class BusRouteTimeline extends StatelessWidget {
                 width: 48,
                 child: Column(
                   children: [
-                    _buildLocationIcon(point),
+                    _buildLocationIcon(context, point),
                     if (!isLast)
                       Expanded(
                         child: Container(
                           width: 2,
                           color: point.isPassed
-                              ? Colors.green
-                              : Colors.grey.shade300,
+                              ? colors.primary
+                              : colors.outlineVariant,
                         ),
                       ),
                   ],
                 ),
               ),
+
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(
                     left: 8,
                     bottom: 28,
-                    top: 4,
+                    top: 5,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         point.name,
-                        style: theme.textTheme.bodyLarge?.copyWith(
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyLarge
+                            ?.copyWith(
                           fontWeight: point.isCurrent
                               ? FontWeight.bold
                               : FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 5),
                       Text(
                         point.isCurrent
                             ? 'Bus is currently here'
@@ -82,13 +86,15 @@ class BusRouteTimeline extends StatelessWidget {
                             : point.isBusStand
                             ? 'Bus stand'
                             : 'Bus stop',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: point.isCurrent
-                              ? Colors.green
-                              : Colors.grey.shade600,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(
+                          color: point.isCurrent || point.isPassed
+                              ? colors.primary
+                              : colors.onSurfaceVariant,
                           fontWeight: point.isCurrent
-                              ? FontWeight.w600
+                              ? FontWeight.w700
                               : FontWeight.normal,
                         ),
                       ),
@@ -103,18 +109,30 @@ class BusRouteTimeline extends StatelessWidget {
     );
   }
 
-  Widget _buildLocationIcon(TrackTimelinePoint point) {
+  Widget _buildLocationIcon(
+      BuildContext context,
+      TrackTimelinePoint point,
+      ) {
+    final colors = Theme.of(context).colorScheme;
+
     if (point.isCurrent) {
       return Container(
-        width: 38,
-        height: 38,
-        decoration: const BoxDecoration(
-          color: Colors.green,
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: colors.primary,
           shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: colors.primary.withValues(alpha: 0.2),
+              blurRadius: 10,
+              spreadRadius: 2,
+            ),
+          ],
         ),
-        child: const Icon(
-          Icons.directions_bus,
-          color: Colors.white,
+        child: Icon(
+          Icons.directions_bus_rounded,
+          color: colors.onPrimary,
           size: 22,
         ),
       );
@@ -124,13 +142,13 @@ class BusRouteTimeline extends StatelessWidget {
       return Container(
         width: 30,
         height: 30,
-        decoration: const BoxDecoration(
-          color: Colors.green,
+        decoration: BoxDecoration(
+          color: colors.primary,
           shape: BoxShape.circle,
         ),
-        child: const Icon(
-          Icons.check,
-          color: Colors.white,
+        child: Icon(
+          Icons.check_rounded,
+          color: colors.onPrimary,
           size: 18,
         ),
       );
@@ -140,19 +158,19 @@ class BusRouteTimeline extends StatelessWidget {
       width: 30,
       height: 30,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         shape: BoxShape.circle,
         border: Border.all(
-          color: Colors.grey.shade400,
+          color: colors.outline,
           width: 2,
         ),
       ),
       child: Icon(
         point.isBusStand
-            ? Icons.directions_bus
+            ? Icons.directions_bus_rounded
             : Icons.location_on_outlined,
         size: 16,
-        color: Colors.grey.shade500,
+        color: colors.onSurfaceVariant,
       ),
     );
   }

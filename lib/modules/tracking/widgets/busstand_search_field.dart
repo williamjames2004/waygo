@@ -27,6 +27,9 @@ class BusStandSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     final query = controller.text.trim().toLowerCase();
 
     final suggestions = selectedBusStand != null || query.isEmpty
@@ -46,12 +49,12 @@ class BusStandSearchField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 9),
+
         TextField(
           controller: controller,
           onChanged: onChanged,
@@ -62,94 +65,108 @@ class BusStandSearchField extends StatelessWidget {
             suffixIcon: selectedBusStand != null
                 ? IconButton(
               tooltip: 'Clear selection',
-              icon: const Icon(Icons.close),
+              icon: const Icon(Icons.close_rounded),
               onPressed: () {
                 controller.clear();
                 onChanged('');
               },
             )
-                : const Icon(Icons.search),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: Theme.of(context).dividerColor,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.primary,
-                width: 1.5,
-              ),
-            ),
+                : const Icon(Icons.search_rounded),
           ),
         ),
 
         if (selectedBusStand != null) ...[
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              const Icon(
-                Icons.check_circle,
-                size: 15,
-                color: Colors.green,
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 9,
+            ),
+            decoration: BoxDecoration(
+              color: colors.primary.withValues(alpha: 0.07),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: colors.primary.withValues(alpha: 0.25),
               ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Selected: ${selectedBusStand!.busstandId}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.green,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 17,
+                  color: colors.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Selected: ${selectedBusStand!.busstandName}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
 
         if (suggestions.isNotEmpty) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Container(
-            constraints: const BoxConstraints(maxHeight: 200),
+            constraints: const BoxConstraints(maxHeight: 220),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).dividerColor,
-              ),
-              borderRadius: BorderRadius.circular(12),
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: colors.outlineVariant),
             ),
             child: ListView.separated(
               shrinkWrap: true,
-              padding: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(vertical: 5),
               itemCount: suggestions.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
+              separatorBuilder: (_, _) => Divider(
+                height: 1,
+                indent: 54,
+                color: colors.outlineVariant,
+              ),
               itemBuilder: (context, index) {
                 final stand = suggestions[index];
 
                 return ListTile(
                   dense: true,
-                  leading: const Icon(Icons.directions_bus_outlined),
-                  title: Text(stand.busstandName),
-                  subtitle: Text(stand.busstandId),
+                  leading: CircleAvatar(
+                    radius: 17,
+                    backgroundColor: colors.surfaceContainerHighest,
+                    child: Icon(
+                      Icons.directions_bus_outlined,
+                      size: 18,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  title: Text(
+                    stand.busstandName,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    stand.busstandId,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
                   onTap: () => onSelected(stand),
                 );
               },
             ),
           ),
-        ] else if (query.isNotEmpty &&
-            selectedBusStand == null) ...[
-          const SizedBox(height: 6),
+        ] else if (query.isNotEmpty && selectedBusStand == null) ...[
+          const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
               'No matching bus stands found',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
               ),
             ),
           ),

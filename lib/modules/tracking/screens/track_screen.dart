@@ -298,6 +298,7 @@ class _TrackScreenState extends State<TrackScreen> {
     final route = _route;
 
     return Scaffold(
+
       appBar: AppBar(
         title: const Text('Track Bus'),
         actions: [
@@ -310,19 +311,16 @@ class _TrackScreenState extends State<TrackScreen> {
                     ? const SizedBox(
                   width: 20,
                   height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 )
-                    : const Icon(Icons.refresh),
+                    : const Icon(Icons.refresh_rounded),
               ),
-
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Auto',
-                  style: TextStyle(fontSize: 13),
+                  style: Theme.of(context).textTheme.labelMedium,
                 ),
                 Switch(
                   value: _autoRefreshEnabled,
@@ -330,6 +328,7 @@ class _TrackScreenState extends State<TrackScreen> {
                 ),
               ],
             ),
+            const SizedBox(width: 6),
           ],
         ],
       ),
@@ -389,34 +388,51 @@ class _TrackScreenState extends State<TrackScreen> {
         children: [
           // Bus information.
           Card(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+
                   Row(
                     children: [
-                      const Icon(
-                        Icons.directions_bus,
-                        size: 32,
+                      Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          Icons.directions_bus_rounded,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                          size: 26,
+                        ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 13),
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               route.busId,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge,
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
+                            const SizedBox(height: 3),
                             Text(
                               route.routeId,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),
@@ -475,30 +491,44 @@ class _TrackScreenState extends State<TrackScreen> {
           // Current location.
           if (currentIndex >= 0 &&
               currentIndex < timelinePoints.length)
+
             Card(
-              color: Theme.of(context)
-                  .colorScheme
-                  .primaryContainer,
+              color: Theme.of(context).colorScheme.primaryContainer,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(15),
                 child: Row(
                   children: [
-                    const Icon(Icons.my_location),
-                    const SizedBox(width: 10),
+                    Icon(
+                      Icons.my_location_rounded,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Current Location',
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimaryContainer,
                             ),
                           ),
+                          const SizedBox(height: 3),
                           Text(
                             timelinePoints[currentIndex].name,
-                            style: const TextStyle(
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimaryContainer,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -570,30 +600,25 @@ class _TrackScreenState extends State<TrackScreen> {
     );
   }
 
-  Widget _buildStatusChip(String status) {
-    final normalizedStatus = status.toLowerCase();
 
-    final Color color = normalizedStatus == 'completed'
-        ? Colors.green
-        : normalizedStatus == 'scheduled'
-        ? Colors.orange
-        : Colors.blue;
+  Widget _buildStatusChip(String status) {
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
+        horizontal: 11,
+        vertical: 7,
       ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Text(
-        status.toUpperCase(),
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
+        status.replaceAll('_', ' ').toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.bold,
+          letterSpacing: 0.4,
         ),
       ),
     );

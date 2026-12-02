@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:waygo/modules/bookings/models/busstand_model.dart';
+import 'package:waygo/modules/bookings/models/demanded_trip_model.dart';
 import 'package:waygo/modules/bookings/screens/bus_details_screen.dart';
+import 'package:waygo/modules/bookings/screens/create_demand_trip_screen.dart';
+import 'package:waygo/modules/bookings/screens/demand_reservation_screen.dart';
+import 'package:waygo/modules/bookings/services/demand_service.dart';
+import 'package:waygo/modules/bookings/services/location_service.dart';
 import '../models/route_model.dart';
 import '../services/booking_service.dart';
 import '../widgets/bus_card.dart';
@@ -38,11 +44,22 @@ class _BusListScreenState extends State<BusListScreen> {
   bool _loading = true;
   String? _error;
 
+  final DemandService _demandService = DemandService();
+  final LocationService _locationService = LocationService();
+
+  List<DemandedTripModel> _demandedTrips = [];
+  List<BusStandModel> _allBusStands = [];
+
+  bool _demandLoading = false;
+  String? _demandError;
+
   @override
   void initState() {
     super.initState();
     _searchRoutes();
   }
+
+
 
   Future<void> _searchRoutes() async {
     setState(() {
@@ -51,19 +68,18 @@ class _BusListScreenState extends State<BusListScreen> {
     });
 
     try {
+      // STEP 1: Search regular buses.
       final routes = await _bookingService.searchRoutes(
         startingBusstandId: widget.startingBusstandId,
         endingBusstandId: widget.endingBusstandId,
       );
 
       final matchingRoutes = routes.where((route) {
-        // 1. Check journey date.
         if (route.travelDate == null ||
             !_isSameDate(route.travelDate!, widget.journeyDate)) {
           return false;
         }
 
-        // 2. If no bus stops are selected, bus-stand search is enough.
         final startStopId = widget.startingBusstopId;
         final endStopId = widget.endingBusstopId;
 
@@ -71,7 +87,6 @@ class _BusListScreenState extends State<BusListScreen> {
           return true;
         }
 
-        // 3. Find selected stops in the route.
         final startingStop = startStopId == null
             ? null
             : route.stops
@@ -84,7 +99,6 @@ class _BusListScreenState extends State<BusListScreen> {
             .where((stop) => stop.busstopId == endStopId)
             .firstOrNull;
 
-        // 4. Every selected stop must exist in the route.
         if (startStopId != null && startingStop == null) {
           return false;
         }
@@ -93,7 +107,6 @@ class _BusListScreenState extends State<BusListScreen> {
           return false;
         }
 
-        // 5. If both stops are selected, boarding must be before dropping.
         if (startingStop != null &&
             endingStop != null &&
             startingStop.sequence >= endingStop.sequence) {
@@ -105,10 +118,23 @@ class _BusListScreenState extends State<BusListScreen> {
 
       if (!mounted) return;
 
+      // STEP 2: Regular buses found.
+      if (matchingRoutes.isNotEmpty) {
+        setState(() {
+          _routes = matchingRoutes;
+          _loading = false;
+        });
+        return;
+      }
+
+      // STEP 3: No regular buses. Load demanded trips.
       setState(() {
-        _routes = matchingRoutes;
+        _routes = [];
         _loading = false;
       });
+
+      await _loadDemandedTrips();
+
     } catch (e) {
       if (!mounted) return;
 
@@ -117,6 +143,291 @@ class _BusListScreenState extends State<BusListScreen> {
         _loading = false;
       });
     }
+  }
+
+
+
+  Future<void> _loadDemandedTrips() async {
+    setState(() {
+      _demandLoading = true;
+      _demandError = null;
+    });
+
+    try {
+      final trips = await _demandService.searchDemandedTrips(
+        startingBusstandId: widget.startingBusstandId,
+        endingBusstandId: widget.endingBusstandId,
+      );
+
+      final matchingTrips = trips.where((trip) {
+        if (trip.requestedDate == null) return false;
+
+        return _isSameDate(
+          trip.requestedDate!,
+          widget.journeyDate,
+        );
+      }).toList();
+
+      // Load stand names for displaying locations.
+      try {
+        final results = await Future.wait([
+          _locationService.getBusStands(
+            widget.startingDistrictId,
+          ),
+          _locationService.getBusStands(
+            widget.endingDistrictId,
+          ),
+        ]);
+
+        _allBusStands = [
+          ...results[0],
+          ...results[1],
+        ];
+      } catch (_) {
+        // Keep the trip list usable; IDs are used as fallback names.
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _demandedTrips = matchingTrips;
+        _demandLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _demandError = e.toString();
+        _demandLoading = false;
+      });
+    }
+  }
+
+  String _getStandName(String busstandId) {
+    final matches = _allBusStands.where(
+          (stand) => stand.busstandId == busstandId,
+    );
+
+    return matches.isNotEmpty
+        ? matches.first.busstandName
+        : busstandId;
+  }
+
+  Future<void> _openCreateDemandTrip() async {
+    final createdTrip = await Navigator.push<DemandedTripModel>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CreateDemandTripScreen(
+          startingBusstandId: widget.startingBusstandId,
+          endingBusstandId: widget.endingBusstandId,
+          startingBusstandName:
+          _getStandName(widget.startingBusstandId),
+          endingBusstandName:
+          _getStandName(widget.endingBusstandId),
+          journeyDate: widget.journeyDate,
+        ),
+      ),
+    );
+
+    if (createdTrip != null && mounted) {
+      await _loadDemandedTrips();
+    }
+  }
+
+  void _openDemandReservation(DemandedTripModel trip) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DemandReservationScreen(
+          trip: trip,
+          passengerId: widget.passengerId,
+          startingBusstandName:
+          _getStandName(trip.startingBusstandId),
+          endingBusstandName:
+          _getStandName(trip.endingBusstandId),
+        ),
+      ),
+    );
+  }
+  Widget _buildDemandedTripsContent() {
+    if (_demandLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    if (_demandError != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 48,
+                color: Colors.red,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Unable to load demanded trips',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _demandError!,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _loadDemandedTrips,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Try Again'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_demandedTrips.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.directions_bus_outlined,
+                size: 64,
+                color: Colors.grey,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'No matching buses found',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'There are no regular buses or existing '
+                    'demanded trips for your selected journey.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _openCreateDemandTrip,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Create a Demand Trip'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _demandedTrips.length,
+      itemBuilder: (context, index) {
+        final trip = _demandedTrips[index];
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => _openDemandReservation(trip),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.directions_bus,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          trip.demandTripId,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        trip.status.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const Divider(height: 24),
+
+                  Text(
+                    '${_getStandName(trip.startingBusstandId)} '
+                        '→ ${_getStandName(trip.endingBusstandId)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  Row(
+                    children: [
+                      const Icon(Icons.calendar_today, size: 16),
+                      const SizedBox(width: 6),
+                      Text(widget.journeyDate),
+                      const SizedBox(width: 20),
+                      const Icon(Icons.access_time, size: 16),
+                      const SizedBox(width: 6),
+                      Text(trip.requestedDepartureTime),
+                    ],
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  Row(
+                    children: [
+                      const Icon(Icons.people_outline, size: 18),
+                      const SizedBox(width: 6),
+                      Text('${trip.totalDemand} passengers requested'),
+                      const Spacer(),
+                      const Text(
+                        'View & Reserve',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward, size: 18),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   bool _isSameDate(DateTime routeDate, String requestedDate) {
@@ -197,47 +508,7 @@ class _BusListScreenState extends State<BusListScreen> {
     }
 
     if (_routes.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.directions_bus_outlined,
-                size: 64,
-                color: Colors.grey,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'No matching buses found',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'There are no regular buses matching your '
-                    'selected journey and date.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: _searchRoutes,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Search Again'),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Demand-based travel options will be shown here next.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
-              ),
-            ],
-          ),
-        ),
-      );
+      return _buildDemandedTripsContent();
     }
 
     return ListView.builder(

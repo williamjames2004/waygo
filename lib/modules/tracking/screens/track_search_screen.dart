@@ -195,113 +195,174 @@ class _TrackSearchScreenState extends State<TrackSearchScreen> {
     );
   }
 
+
   Widget _buildSearchForm() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: 12),
-          Icon(
-            Icons.location_searching,
-            size: 52,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Track Your Bus',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Find a bus and check its current location.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 32),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-          BusStandSearchField(
-            label: 'From',
-            hint: 'Enter departure bus stand',
-            controller: _fromController,
-            busStands: _busStands,
-            selectedBusStand: _startingBusStand,
-            excludedBusStandId: _endingBusStand?.busstandId,
-            onChanged: _onFromChanged,
-            onSelected: _selectFrom,
-          ),
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 12),
 
-          const SizedBox(height: 24),
-
-          BusStandSearchField(
-            label: 'To',
-            hint: 'Enter destination bus stand',
-            controller: _toController,
-            busStands: _busStands,
-            selectedBusStand: _endingBusStand,
-            excludedBusStandId: _startingBusStand?.busstandId,
-            onChanged: _onToChanged,
-            onSelected: _selectTo,
-          ),
-
-          const SizedBox(height: 24),
-
-          const Text(
-            'Journey Date',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          InkWell(
-            onTap: _selectJourneyDate,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 16,
-              ),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: Theme.of(context).dividerColor,
-                ),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.calendar_month_outlined),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(_formatDate(_journeyDate)),
+              Center(
+                child: Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  const Icon(Icons.keyboard_arrow_down),
-                ],
+                  child: Icon(
+                    Icons.location_searching_rounded,
+                    size: 34,
+                    color: colors.onPrimary,
+                  ),
+                ),
               ),
-            ),
-          ),
 
-          const SizedBox(height: 32),
+              const SizedBox(height: 18),
 
-          FilledButton.icon(
-            onPressed: _searchBuses,
-            icon: const Icon(Icons.search),
-            label: const Text('Find Buses'),
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
+              Text(
+                'Track Your Bus',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 7),
+
+              Text(
+                'Find your bus and check its current location.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              Card(
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(color: colors.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BusStandSearchField(
+                        label: 'Departure',
+                        hint: 'Enter departure bus stand',
+                        controller: _fromController,
+                        busStands: _busStands,
+                        selectedBusStand: _startingBusStand,
+                        excludedBusStandId:
+                        _endingBusStand?.busstandId,
+                        onChanged: _onFromChanged,
+                        onSelected: _selectFrom,
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      BusStandSearchField(
+                        label: 'Destination',
+                        hint: 'Enter destination bus stand',
+                        controller: _toController,
+                        busStands: _busStands,
+                        selectedBusStand: _endingBusStand,
+                        excludedBusStandId:
+                        _startingBusStand?.busstandId,
+                        onChanged: _onToChanged,
+                        onSelected: _selectTo,
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      Text(
+                        'Journey Date',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+
+                      const SizedBox(height: 9),
+
+                      InkWell(
+                        onTap: _selectJourneyDate,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 16,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: colors.outlineVariant,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            color: colors.surfaceContainerLow,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.calendar_month_outlined),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  _formatDate(_journeyDate),
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 26),
+
+                      SizedBox(
+                        height: 52,
+                        child: FilledButton.icon(
+                          onPressed: _searchBuses,
+                          icon: const Icon(Icons.search_rounded),
+                          label: const Text('Find Buses'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              Text(
+                'Select your departure, destination and journey date to track a bus.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

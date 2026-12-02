@@ -15,59 +15,69 @@ class TrackBusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
-      elevation: 1,
+      elevation: 0,
       clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: colorScheme.primaryContainer,
+                  Container(
+                    height: 48,
+                    width: 48,
+                    decoration: BoxDecoration(
+                      color: colors.primary,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                     child: Icon(
-                      Icons.directions_bus,
-                      color: colorScheme.onPrimaryContainer,
+                      Icons.directions_bus_rounded,
+                      color: colors.onPrimary,
+                      size: 25,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 13),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           route.busId,
-                          style: const TextStyle(
+                          style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
                           ),
                         ),
+                        const SizedBox(height: 3),
                         Text(
                           route.routeId,
-                          style: TextStyle(
-                            color: colorScheme.onSurfaceVariant,
-                            fontSize: 12,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
                   ),
                   Icon(
-                    Icons.arrow_forward_ios,
+                    Icons.arrow_forward_ios_rounded,
                     size: 16,
-                    color: colorScheme.onSurfaceVariant,
+                    color: colors.onSurfaceVariant,
                   ),
                 ],
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
 
               Row(
                 children: [
@@ -76,15 +86,16 @@ class TrackBusCard extends StatelessWidget {
                       context,
                       'Departure',
                       route.departureTime,
-                      Icons.trip_origin,
+                      Icons.trip_origin_rounded,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Icon(
-                    Icons.arrow_forward,
-                    color: Colors.grey,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: _timeColumn(
                       context,
@@ -96,23 +107,19 @@ class TrackBusCard extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 8),
+              const SizedBox(height: 18),
+              Divider(color: colors.outlineVariant),
+              const SizedBox(height: 10),
 
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _infoChip(
-                    context,
-                    route.category,
-                    Icons.business,
-                  ),
+                  _infoChip(context, route.category, Icons.business_outlined),
                   _infoChip(
                     context,
                     route.busType.replaceAll('_', ' '),
-                    Icons.ac_unit,
+                    Icons.ac_unit_rounded,
                   ),
                   _infoChip(
                     context,
@@ -122,16 +129,27 @@ class TrackBusCard extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
               Align(
                 alignment: Alignment.centerRight,
-                child: Text(
-                  'Track this bus',
-                  style: TextStyle(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Track this bus',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -147,28 +165,29 @@ class TrackBusCard extends StatelessWidget {
       String time,
       IconData icon,
       ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(icon, size: 15),
+            Icon(icon, size: 15, color: colors.onSurfaceVariant),
             const SizedBox(width: 5),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 6),
         Text(
           time.isEmpty ? '--:--' : time,
-          style: const TextStyle(
+          style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
-            fontSize: 18,
           ),
         ),
       ],
@@ -180,12 +199,22 @@ class TrackBusCard extends StatelessWidget {
       String label,
       IconData icon,
       ) {
+    final colors = Theme.of(context).colorScheme;
+
     return Chip(
-      avatar: Icon(icon, size: 15),
+      avatar: Icon(
+        icon,
+        size: 15,
+        color: colors.onSurfaceVariant,
+      ),
       label: Text(label),
       visualDensity: VisualDensity.compact,
-      side: BorderSide.none,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+      side: BorderSide(color: colors.outlineVariant),
+      backgroundColor: colors.surfaceContainerHighest,
+      labelStyle: Theme.of(context).textTheme.labelMedium,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
     );
   }
 }

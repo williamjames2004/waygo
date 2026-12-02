@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:waygo/modules/auth/layouts/desktop/desktop_login.dart';
+import 'package:waygo/modules/auth/layouts/mobile/mobile_login.dart';
 
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/responsive.dart';
@@ -222,6 +224,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
     final isDesktop = Responsive.isDesktop(context);
@@ -230,64 +233,13 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isDesktop ? 1000 : 450,
-                  ),
-                  child: isDesktop
-                      ? Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          height: 550,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme.primary,
-                            borderRadius:
-                            BorderRadius.circular(20),
-                          ),
-                          child: const Column(
-                            mainAxisAlignment:
-                            MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.directions_bus_rounded,
-                                size: 90,
-                                color: Colors.white,
-                              ),
-                              SizedBox(height: 20),
-                              Text(
-                                "WayGO",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 40,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                "Your journey, simplified.",
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 55),
-
-                      Expanded(
-                        child: buildLoginForm(),
-                      ),
-                    ],
-                  )
-                      : buildLoginForm(),
-                ),
+            Positioned.fill(
+              child: isDesktop
+                  ? DesktopLogin(
+                form: buildLoginForm(),
+              )
+                  : MobileLogin(
+                form: buildLoginForm(),
               ),
             ),
 
@@ -304,4 +256,5 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
 }

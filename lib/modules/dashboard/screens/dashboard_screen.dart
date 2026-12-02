@@ -75,8 +75,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: DashboardAppBar(
         passengerName: widget.passenger?['name'] ?? 'Passenger',
+        showActions: !isDesktop,
         onProfileTap: () {
-          // Open the drawer using the Scaffold key below.
           _scaffoldKey.currentState?.openDrawer();
         },
         onNotificationsTap: openNotifications,
@@ -92,37 +92,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
       body: Row(
         children: [
           if (isDesktop)
-            NavigationRail(
-              selectedIndex: selectedIndex,
-              onDestinationSelected: (index) {
-                setState(() {
-                  selectedIndex = index;
-                });
-              },
-              labelType: NavigationRailLabelType.all,
-              destinations: const [
-                NavigationRailDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: Text("Home"),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  selectedIcon: Icon(Icons.calendar_month),
-                  label: Text("Bookings"),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.location_on_outlined),
-                  selectedIcon: Icon(Icons.location_on),
-                  label: Text("Track"),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.confirmation_number_outlined),
-                  selectedIcon: Icon(Icons.confirmation_number),
-                  label: Text("Tickets"),
-                ),
-              ],
-            ),
+            if (isDesktop)
+              NavigationRail(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: (index) {
+                  if (index == 4) {
+                    openNotifications();
+                  } else if (index == 5) {
+                    openSupport();
+                  } else {
+                    setState(() {
+                      selectedIndex = index;
+                    });
+                  }
+                },
+                labelType: NavigationRailLabelType.all,
+                destinations: const [
+                  NavigationRailDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home),
+                    label: Text("Home"),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.calendar_month_outlined),
+                    selectedIcon: Icon(Icons.calendar_month),
+                    label: Text("Bookings"),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.location_on_outlined),
+                    selectedIcon: Icon(Icons.location_on),
+                    label: Text("Track"),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.confirmation_number_outlined),
+                    selectedIcon: Icon(Icons.confirmation_number),
+                    label: Text("Tickets"),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.notifications_outlined),
+                    selectedIcon: Icon(Icons.notifications),
+                    label: Text("Notifications"),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.support_agent_outlined),
+                    selectedIcon: Icon(Icons.support_agent),
+                    label: Text("Support"),
+                  ),
+                ],
+              ),
 
           Expanded(
             child: IndexedStack(

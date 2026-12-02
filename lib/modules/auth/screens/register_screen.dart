@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:waygo/modules/auth/layouts/desktop/desktop_register.dart';
+import 'package:waygo/modules/auth/layouts/mobile/mobile_register.dart';
 
 import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/app_loading.dart';
@@ -266,76 +268,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
     final isDesktop = Responsive.isDesktop(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Register"),
-      ),
       body: SafeArea(
         child: Stack(
           children: [
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isDesktop ? 1000 : 450,
-                  ),
-                  child: isDesktop
-                      ? Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          height: 650,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme.primary,
-                            borderRadius:
-                            BorderRadius.circular(20),
-                          ),
-                          child: const Column(
-                            mainAxisAlignment:
-                            MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.directions_bus_rounded,
-                                size: 90,
-                                color: Colors.white,
-                              ),
-                              SizedBox(height: 20),
-                              Text(
-                                "WayGO",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 40,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                "Travel smarter. Travel together.",
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 55),
-
-                      Expanded(
-                        child: buildRegisterForm(),
-                      ),
-                    ],
-                  )
-                      : buildRegisterForm(),
-                ),
-              ),
+            Positioned.fill(
+              child: isDesktop
+                  ? DesktopRegister(form: buildRegisterForm())
+                  : MobileRegister(form: buildRegisterForm()),
             ),
 
             if (isLoading)
@@ -351,4 +296,5 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
   }
+
 }

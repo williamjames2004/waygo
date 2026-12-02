@@ -57,7 +57,9 @@ class _HomePageState extends State<HomePage> {
         toController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please enter starting and destination locations"),
+          content: Text(
+            "Please enter starting and destination locations",
+          ),
         ),
       );
       return;
@@ -67,7 +69,9 @@ class _HomePageState extends State<HomePage> {
         toController.text.trim().toLowerCase()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Starting point and destination cannot be the same"),
+          content: Text(
+            "Starting point and destination cannot be the same",
+          ),
         ),
       );
       return;
@@ -83,6 +87,9 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Center(
@@ -91,9 +98,10 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Welcome section
               Text(
                 "Hello, ${widget.passengerName}!",
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -102,20 +110,22 @@ class _HomePageState extends State<HomePage> {
 
               Text(
                 "Where would you like to go today?",
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 28),
 
+              // Bus search
               _buildSearchCard(context),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 32),
 
+              // Quick access heading
               Text(
                 "Quick Access",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -130,9 +140,9 @@ class _HomePageState extends State<HomePage> {
                     crossAxisCount: count,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 1.6,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 14,
+                    childAspectRatio: count == 3 ? 1.8 : 1.45,
                     children: [
                       _quickAccessCard(
                         context,
@@ -157,55 +167,21 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 32),
 
+              // WayGO information
               Text(
                 "Travel with WayGO",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
 
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.directions_bus_rounded,
-                      size: 38,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      "Your journey, made easier.",
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onPrimaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      "Find buses, reserve seats and track your journey "
-                          "with WayGO.",
-                      style: TextStyle(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onPrimaryContainer,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _buildTravelCard(context),
+
+              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -214,68 +190,130 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildSearchCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Card(
-      elevation: 2,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(
+          color: colors.outlineVariant,
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.search,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  "Find Your Bus",
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Container(
+                  height: 42,
+                  width: 42,
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: BorderRadius.circular(13),
                   ),
+                  child: Icon(
+                    Icons.search,
+                    color: colors.onPrimary,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Find Your Bus",
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      "Search for your next journey",
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 25),
 
-            Row(
-              children: [
-                Expanded(
-                  child: _locationField(
-                    controller: fromController,
-                    label: "From",
-                    hint: "Starting bus stand",
-                    icon: Icons.trip_origin,
-                  ),
-                ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= 600) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: _locationField(
+                          controller: fromController,
+                          label: "From",
+                          hint: "Starting bus stand",
+                          icon: Icons.trip_origin,
+                        ),
+                      ),
 
-                IconButton(
-                  onPressed: swapLocations,
-                  tooltip: "Swap locations",
-                  icon: const Icon(Icons.swap_horiz_rounded),
-                ),
-              ],
-            ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
+                        child: _swapButton(context),
+                      ),
 
-            const SizedBox(height: 15),
+                      Expanded(
+                        child: _locationField(
+                          controller: toController,
+                          label: "To",
+                          hint: "Destination bus stand",
+                          icon: Icons.location_on_outlined,
+                        ),
+                      ),
+                    ],
+                  );
+                }
 
-            _locationField(
-              controller: toController,
-              label: "To",
-              hint: "Destination bus stand",
-              icon: Icons.location_on_outlined,
+                return Column(
+                  children: [
+                    _locationField(
+                      controller: fromController,
+                      label: "From",
+                      hint: "Starting bus stand",
+                      icon: Icons.trip_origin,
+                    ),
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _swapButton(context),
+                    ),
+
+                    _locationField(
+                      controller: toController,
+                      label: "To",
+                      hint: "Destination bus stand",
+                      icon: Icons.location_on_outlined,
+                    ),
+                  ],
+                );
+              },
             ),
 
             const SizedBox(height: 18),
 
+            // Date selector
             InkWell(
               onTap: selectDate,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: InputDecorator(
                 decoration: const InputDecoration(
                   labelText: "Journey Date",
                   prefixIcon: Icon(Icons.calendar_month_outlined),
+                  suffixIcon: Icon(Icons.keyboard_arrow_down_rounded),
                 ),
                 child: Text(
                   "${selectedDate.day.toString().padLeft(2, '0')}/"
@@ -287,10 +325,11 @@ class _HomePageState extends State<HomePage> {
 
             const SizedBox(height: 22),
 
+            // Search button
             SizedBox(
               width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
+              height: 52,
+              child: FilledButton.icon(
                 onPressed: searchBuses,
                 icon: const Icon(Icons.search),
                 label: const Text(
@@ -304,6 +343,20 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _swapButton(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return IconButton(
+      onPressed: swapLocations,
+      tooltip: "Swap locations",
+      style: IconButton.styleFrom(
+        backgroundColor: colors.surfaceContainerHighest,
+        foregroundColor: colors.onSurface,
+      ),
+      icon: const Icon(Icons.swap_horiz_rounded),
     );
   }
 
@@ -329,31 +382,111 @@ class _HomePageState extends State<HomePage> {
       String title,
       String subtitle,
       ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: colors.outlineVariant,
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 27,
-              color: Theme.of(context).colorScheme.primary,
+            Container(
+              height: 43,
+              width: 43,
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(
+                icon,
+                size: 23,
+                color: colors.onSurface,
+              ),
             ),
-            const SizedBox(height: 8),
+
+            const SizedBox(height: 10),
+
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            const SizedBox(height: 3),
+
+            const SizedBox(height: 4),
+
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildTravelCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(23),
+      decoration: BoxDecoration(
+        color: colors.primary,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 52,
+            width: 52,
+            decoration: BoxDecoration(
+              color: colors.onPrimary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(
+              Icons.directions_bus_rounded,
+              size: 30,
+              color: colors.onPrimary,
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          Text(
+            "Your journey, made easier.",
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: colors.onPrimary,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            "Find buses, reserve seats and track your journey "
+                "with WayGO. Everything you need for a smoother "
+                "travel experience.",
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onPrimary.withValues(alpha: 0.78),
+              height: 1.5,
+            ),
+          ),
+        ],
       ),
     );
   }

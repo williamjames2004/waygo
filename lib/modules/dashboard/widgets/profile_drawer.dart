@@ -1,4 +1,7 @@
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:waygo/core/constants/app_routes.dart';
 
 class ProfileDrawer extends StatelessWidget {
   final Map<String, dynamic>? passenger;
@@ -7,6 +10,21 @@ class ProfileDrawer extends StatelessWidget {
     super.key,
     required this.passenger,
   });
+
+  Future<void> logout(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.remove('passengerId');
+    await prefs.remove('passengerData');
+
+    if (!context.mounted) return;
+
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.login,
+          (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +83,6 @@ class ProfileDrawer extends StatelessWidget {
               title: "My Profile",
               onTap: () {
                 Navigator.pop(context);
-                // TODO: Open profile screen
               },
             ),
 
@@ -75,7 +92,6 @@ class ProfileDrawer extends StatelessWidget {
               title: "Travel History",
               onTap: () {
                 Navigator.pop(context);
-                // TODO: Open travel history
               },
             ),
 
@@ -85,7 +101,6 @@ class ProfileDrawer extends StatelessWidget {
               title: "Settings",
               onTap: () {
                 Navigator.pop(context);
-                // TODO: Open settings
               },
             ),
 
@@ -95,12 +110,10 @@ class ProfileDrawer extends StatelessWidget {
               title: "About WayGO",
               onTap: () {
                 Navigator.pop(context);
-                // TODO: Open about screen
               },
             ),
 
             const Spacer(),
-
             const Divider(),
 
             _drawerItem(
@@ -108,15 +121,7 @@ class ProfileDrawer extends StatelessWidget {
               icon: Icons.logout,
               title: "Logout",
               color: Colors.red,
-              onTap: () {
-                Navigator.pop(context);
-
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/',
-                      (route) => false,
-                );
-              },
+              onTap: () => logout(context),
             ),
 
             const SizedBox(height: 10),

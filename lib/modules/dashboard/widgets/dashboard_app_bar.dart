@@ -6,6 +6,7 @@ class DashboardAppBar extends StatelessWidget
   final VoidCallback onProfileTap;
   final VoidCallback onNotificationsTap;
   final VoidCallback onSupportTap;
+  final bool showActions;
 
   const DashboardAppBar({
     super.key,
@@ -13,6 +14,7 @@ class DashboardAppBar extends StatelessWidget
     required this.onProfileTap,
     required this.onNotificationsTap,
     required this.onSupportTap,
+    this.showActions = true,
   });
 
   @override
@@ -37,7 +39,8 @@ class DashboardAppBar extends StatelessWidget
         "WayGO",
         style: TextStyle(fontWeight: FontWeight.bold),
       ),
-      actions: [
+      actions: showActions
+          ? [
         IconButton(
           onPressed: onNotificationsTap,
           tooltip: "Notifications",
@@ -49,7 +52,8 @@ class DashboardAppBar extends StatelessWidget
           icon: const Icon(Icons.support_agent),
         ),
         const SizedBox(width: 8),
-      ],
+      ]
+          : [],
     );
   }
 
