@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waygo/modules/auth/layouts/desktop/desktop_login.dart';
 import 'package:waygo/modules/auth/layouts/mobile/mobile_login.dart';
-
+import 'package:waygo/modules/management/screens/management_login_screen.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/app_loading.dart';
@@ -218,6 +218,19 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: const Text("Register"),
               ),
             ],
+          ),
+
+          TextButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ManagementLoginScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.business_outlined),
+            label: const Text('Owner / Driver Login'),
           ),
         ],
       ),
